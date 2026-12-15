@@ -6,6 +6,7 @@ A Claude Code setup for raising pull requests to any project with **proof attach
 
 | Path | What it is |
 |---|---|
+| `skills/oss-contribute/` | Claude Code skill. Scouts popular, outside-contributor-friendly repos (`scripts/scout.py`), vets an unclaimed issue or self-found bug, and runs the whole evidenced-PR loop; playbook in `references/`, examples in `examples/`, review watcher `scripts/prcheck.sh`. |
 | `skills/flow-setup/` | Claude Code skill. Sets up a `/flow` loop in any repo (analyse, reproduce, implement, review, evidence, draft PR), drives your real Chrome with browser-harness, and records narrated before/after videos (`scripts/render.mjs`, `scripts/narrate.mjs`, `scripts/bootstrap.sh`). |
 | `skills/github-file-upload/` | Claude Code skill. Uploads videos/screenshots to a GitHub PR or issue so they render inline (`user-attachments` URLs), through your signed-in browser. |
 | `playbook/BRIEF.md` | The full rules an agent follows per PR: picking an issue, repo etiquette (CLA, DCO, AI-disclosure, claim-first repos), the 3-part evidence format, skip lists, resource limits. |
