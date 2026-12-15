@@ -54,7 +54,7 @@ Steps:
 
 Hard rules:
 - No `Co-Authored-By` or AI trailer in commits.
-- Where DCO sign-off is required, commit with `git -c user.name="<Your Name>" commit -s` (real name, not the handle).
+- Where DCO sign-off is required, commit with `git -c user.name="Rajul Tandi" -c user.email="rajultandi@gmail.com" commit -s` (real name, not the handle).
 - Never activate, raise or focus a browser window or run `open`; background tabs with focus
   emulation only; close only tab ids you created.
 - Post no comments other than the PR itself, at most one claim comment where the repo's rules
