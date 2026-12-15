@@ -11,16 +11,17 @@ A Claude Code setup for raising pull requests to any project with **proof attach
 | `skills/oss-contribute/` | Claude Code skill. Scouts popular, outside-contributor-friendly repos (`scripts/scout.py`), vets an unclaimed issue or self-found bug, and runs the whole evidenced-PR loop; playbook in `references/`, examples in `examples/`, review watcher `scripts/prcheck.sh`. |
 | `skills/flow-setup/` | Claude Code skill. Sets up a `/flow` loop in any repo (analyse, reproduce, implement, review, evidence, draft PR), drives your real Chrome with browser-harness, and records narrated before/after videos (`scripts/render.mjs`, `scripts/narrate.mjs`, `scripts/bootstrap.sh`). |
 | `skills/github-file-upload/` | Claude Code skill. Uploads videos/screenshots to a GitHub PR or issue so they render inline (`user-attachments` URLs), through your signed-in browser. |
+| `skills/apply-jobs/` | Claude Code skill. Finds jobs that fit you and fills their applications in your signed-in Chrome, from your own `job-apply/profile.json` and resumes (format in `references/profile-schema.md`), stopping for your yes before each submit. Per-site playbooks (`references/playbooks/`) grow as it meets new job sites. |
 | `playbook/BRIEF.md` | The full rules an agent follows per PR: picking an issue, repo etiquette (CLA, DCO, AI-disclosure, claim-first repos), the 3-part evidence format, skip lists, resource limits. |
 | `playbook/PICK_AND_SHIP.md` | Short step-by-step: pick an unclaimed issue, fork, fix, record, write the body, open the PR. |
 | `playbook/prcheck.sh` | Lists new review threads, comments and failing checks on all your open PRs since the last run. Run it every 10 minutes (e.g. with Claude Code's `/loop 10m`). |
 | `examples/` | A real example: `drive_ui.py` (browser-harness script that drives the app and grabs frames), `build_video.py` (frames + macOS `say` narration + Pillow captions → `evidence.mp4`), and the PR body that shipped with it. |
 
-## Setup (macOS)
+## Setup
 
 1. Install [Claude Code](https://claude.com/claude-code), `gh` (signed in with `gh auth login`), `ffmpeg`, `uv`, Node 20+, Docker.
-2. Copy the skills: `cp -R skills/* ~/.claude/skills/`
-3. Run `bash ~/.claude/skills/flow-setup/scripts/bootstrap.sh` (installs browser-harness and checks the tools).
+2. Install the plugin (see "Use in a project" below), or user-wide: `claude plugin marketplace add rajultandi/sde-harness && claude plugin install sde-harness@sde-harness`.
+3. Run `bash skills/flow-setup/scripts/bootstrap.sh` from this repo (installs browser-harness and checks the tools).
 4. Pick a working folder for clones and evidence and set it once: `export OSS=~/oss` (the playbook refers to `$OSS` and `$OSS/_evidence`).
 5. In `playbook/prcheck.sh`, replace `<your-org>|<your-github-user>` with the orgs to exclude from "outside" PRs (your own).
 6. In the playbook, replace `<Your Name>` / `<you@example.com>` with your git identity (used for DCO sign-off).
@@ -50,5 +51,5 @@ claude plugin marketplace add ./sde-harness --scope project
 claude plugin install sde-harness@sde-harness --scope project
 ```
 
-The skills then appear as `sde-harness:oss-contribute`, `sde-harness:flow-setup` and `sde-harness:github-file-upload`.
+The skills then appear as `sde-harness:oss-contribute`, `sde-harness:flow-setup`, `sde-harness:github-file-upload` and `sde-harness:apply-jobs`.
 To update: `git submodule update --remote sde-harness`, then commit the new pointer.

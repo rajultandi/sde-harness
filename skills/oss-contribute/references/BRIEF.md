@@ -209,7 +209,7 @@ Use the repo's PR template if it has one. It must contain:
 ## Upload the video, then open the PR
 
 - GitHub renders video only from its `user-attachments` CDN, which needs the logged-in browser.
-  Read `~/.claude/skills/github-file-upload/SKILL.md`, "Path 0"
+  Read the `github-file-upload` skill (sde-harness plugin), "Path 0"
   (browser-harness). Open the ISSUE page in a new tab of your own purely to use its comment box
   as an uploader; confirm `meta[name="user-login"]` is non-null (if logged out, stop and report;
   never type credentials). The issue page's React editor may have no file input: a method that

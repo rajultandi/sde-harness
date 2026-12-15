@@ -47,7 +47,7 @@ It needs a browser that is already **logged into the user's GitHub**. Use, in or
 
 Either way, the files are the local evidence in `.claude/debug/<issue#>/` (gitignored) — pre-flight them first:
 ```bash
-bash .claude/skills/github-file-upload/scripts/check-images.sh .claude/debug/<issue#>/   # exits non-zero on missing/empty/non-image
+bash <this skill's base directory>/scripts/check-images.sh .claude/debug/<issue#>/   # exits non-zero on missing/empty/non-image
 ```
 
 ## Path A — the `chrome-devtools` MCP (primary)
@@ -102,7 +102,7 @@ One-time: `export GH_UPLOAD_COOKIE='<full github.com Cookie: header>'` (browser 
 `Cookie:` request header; refresh ~weekly; a PAT will **not** work). Then upload → post in one step:
 ```bash
 # prints inline markdown per file: ![name](user-attachments-url) for images, [name](url) otherwise
-U=.claude/skills/github-file-upload/scripts/gh-upload.sh
+U="<this skill's base directory>/scripts/gh-upload.sh"
 gh pr comment   <PR#>    --body "$(bash $U <owner/repo> .claude/debug/<issue#>/before.mp4 .claude/debug/<issue#>/after.mp4)"
 gh issue comment <ISSUE#> --body "$(bash $U <owner/repo> <files…>)"
 ```
