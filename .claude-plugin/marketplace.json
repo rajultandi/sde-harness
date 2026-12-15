@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "sde-harness",
+  "description": "Claude Code harness: evidenced OSS PRs, /flow dev loop, narrated demo videos.",
+  "owner": { "name": "rajultandi", "url": "https://github.com/rajultandi" },
+  "plugins": [
+    {
+      "name": "sde-harness",
+      "description": "oss-contribute, flow-setup and github-file-upload skills.",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}

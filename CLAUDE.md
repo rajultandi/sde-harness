@@ -1,12 +1,18 @@
-# sde-harness — /flow dev loop
+# sde-harness
 
-Source copies of the `oss-contribute`, `flow-setup` and `github-file-upload` skills (installed to ~/.claude/skills).
-`oss-contribute` scouts popular repos that merge outside PRs and raises evidenced PRs (playbook in its `references/`).
-`flow-setup` scaffolds a per-project `/flow` (analyse → reproduce → implement → review → evidence → draft PR)
-with browser-harness e2e and narrated before/after videos. To use in a project: open it and say "set up flow here".
-Check machine deps: `sh skills/flow-setup/scripts/bootstrap.sh --check`.
-The pinned plugin marketplace `burrows99/claude-harness` is private/unreachable from this gh account;
-`ponytail` was installed from its upstream `DietrichGebert/ponytail` instead (unpinned).
+A Claude Code plugin (and its own one-plugin marketplace) holding these skills:
 
-Copies of these skills also live in `../.claude/skills/` so Claude Code loads them as project skills in this workspace.
-Edit them here, then sync: `cp -R sde-harness/skills/* .claude/skills/` (from the repo root).
+- `oss-contribute`: scouts popular repos that merge outside PRs and raises evidenced PRs. The playbook is in its `references/`.
+- `flow-setup`: scaffolds a per-project `/flow` (analyse → reproduce → implement → review → evidence → draft PR)
+  with browser-harness e2e and narrated before/after videos. Use it in a project by saying "set up flow here".
+- `github-file-upload`: uploads videos and screenshots to a PR or issue so they render inline.
+
+Layout: `.claude-plugin/plugin.json` + `marketplace.json`, skills in `skills/<name>/SKILL.md`.
+Check machine deps with `sh skills/flow-setup/scripts/bootstrap.sh --check`.
+
+## Maintaining
+
+- Edit skills here, then bump `version` in `.claude-plugin/plugin.json`, run `claude plugin validate .`, commit and push.
+- Consumers mount this repo as a git submodule and enable it through a project-scoped directory marketplace;
+  see README "Use in a project". They pick up changes with `git submodule update --remote sde-harness`.
+- Generic skills only: no personal data, machine paths or secrets. Per-user values (git identity, `$OSS`) are asked for at run time.

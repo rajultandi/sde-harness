@@ -1,4 +1,6 @@
-# Evidenced PR kit
+# sde-harness
+
+A Claude Code plugin, formerly the "Evidenced PR kit".
 
 A Claude Code setup for raising pull requests to any project with **proof attached**: the bug reproduced on `main`, the fix, and edge cases, as a short narrated, captioned video recorded in the real running app (or a terminal demo for CLIs and libraries).
 
@@ -37,3 +39,16 @@ Rules that keep PRs welcome:
 - Disclose AI assistance honestly, and don't claim you personally tested what the agent tested.
 - Keep fixes small, and keep only a handful of PRs open per repo at a time.
 - The video shows the product working, not test runs or git commands.
+
+## Use in a project
+
+Mount it as a submodule and enable the plugin at project scope:
+
+```sh
+git submodule add https://github.com/rajultandi/sde-harness.git sde-harness
+claude plugin marketplace add ./sde-harness --scope project
+claude plugin install sde-harness@sde-harness --scope project
+```
+
+The skills then appear as `sde-harness:oss-contribute`, `sde-harness:flow-setup` and `sde-harness:github-file-upload`.
+To update: `git submodule update --remote sde-harness`, then commit the new pointer.
