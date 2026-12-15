@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "sde-harness",
-      "description": "oss-contribute, flow-setup and github-file-upload skills.",
+      "description": "oss-contribute, flow-setup, github-file-upload and apply-jobs skills.",
       "source": "./",
       "category": "development"
     }

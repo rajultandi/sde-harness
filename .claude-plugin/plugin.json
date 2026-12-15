@@ -1,9 +1,9 @@
 {
   "name": "sde-harness",
-  "version": "0.1.0",
-  "description": "Evidenced open-source PRs, a /flow dev loop and narrated before/after demo videos for Claude Code.",
+  "version": "0.2.0",
+  "description": "Evidenced open-source PRs, a /flow dev loop, narrated before/after demo videos, and job applications from your own profile, for Claude Code.",
   "author": { "name": "rajultandi", "url": "https://github.com/rajultandi" },
   "repository": "https://github.com/rajultandi/sde-harness",
-  "keywords": ["open-source", "pull-requests", "evidence", "demo-video", "e2e"],
+  "keywords": ["open-source", "pull-requests", "evidence", "demo-video", "e2e", "job-search"],
   "skills": "./skills/"
 }

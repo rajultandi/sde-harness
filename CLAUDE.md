@@ -6,6 +6,7 @@ A Claude Code plugin (and its own one-plugin marketplace) holding these skills:
 - `flow-setup`: scaffolds a per-project `/flow` (analyse → reproduce → implement → review → evidence → draft PR)
   with browser-harness e2e and narrated before/after videos. Use it in a project by saying "set up flow here".
 - `github-file-upload`: uploads videos and screenshots to a PR or issue so they render inline.
+- `apply-jobs`: shortlists fitting jobs and fills applications in the user's Chrome from their own `job-apply/profile.json` and resumes, asking before each submit. Per-site form playbooks are in its `references/playbooks/`.
 
 Layout: `.claude-plugin/plugin.json` + `marketplace.json`, skills in `skills/<name>/SKILL.md`.
 Check machine deps with `sh skills/flow-setup/scripts/bootstrap.sh --check`.
