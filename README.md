@@ -37,6 +37,7 @@ flowchart LR
 | [`flow-setup`](skills/flow-setup/SKILL.md) | Adds a per-project `/flow` command: analyse → reproduce → implement → review → evidence → draft PR. Drives the app in your signed-in Chrome with browser-harness; `scripts/narrate.mjs` and `scripts/render.mjs` build the narrated video. |
 | [`github-file-upload`](skills/github-file-upload/SKILL.md) | Uploads screenshots and videos so they render inline in PRs and issues. GitHub's `user-attachments` endpoint isn't reachable from the REST API, so this goes through your signed-in browser. |
 | [`apply-jobs`](skills/apply-jobs/SKILL.md) | Shortlists jobs that fit your profile and fills applications in Chrome from your own `profile.json` and resumes, stopping for approval before each submit. Per-site playbooks in `references/playbooks/` grow as it meets new sites. |
+| [`github-profile`](skills/github-profile/SKILL.md) | Makes your GitHub profile recruiter-ready from your own `profile.json` and resume: name, bio, links, "Available for hire", a profile README, pinned showcase repos, and tidy repo visibility (secret scan first, asks before any change). |
 
 The skills hold no personal data: names, git identity, and paths are read from your files or asked for at run time.
 
