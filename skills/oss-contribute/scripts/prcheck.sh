@@ -1,11 +1,11 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 # Lists what is new on my open outside PRs since the last run:
 # unresolved review threads, comments/reviews newer than the stamp, failing checks.
 # State: prcheck.last (ISO time of previous run). Run with the sandbox disabled (gh TLS).
-dir=${0:A:h}
+dir=$(cd "$(dirname "$0")" && pwd)
 # gh is a Go binary that survives SIGALRM, so kill it with SIGKILL after N seconds
 tmo() { perl -e '$t=shift; $p=fork; if(!$p){exec @ARGV; exit 127} $SIG{ALRM}=sub{kill 9,$p}; alarm $t; waitpid($p,0); exit($?>>8)' "$@"; }
-last=$(cat $dir/prcheck.last 2>/dev/null || echo 2026-11-15T07:35:00Z)
+last=$(cat "$dir/prcheck.last" 2>/dev/null || echo 2026-11-15T07:35:00Z)
 now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 echo "since $last"
 tmo 60 gh search prs --author=@me --state=open --created '>=2026-11-14' --limit 100 --json repository,number \
@@ -33,4 +33,4 @@ while read repo n; do
        "  CHECK \(.name // .context) \(.conclusion // .state)"]) | .[]' 2>&1)
   [[ -n $out ]] && echo "== $repo#$n" && echo "$out"
 done
-echo $now > $dir/prcheck.last
+echo $now > "$dir/prcheck.last"

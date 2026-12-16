@@ -10,6 +10,7 @@ import { dirname, join, resolve } from "node:path";
 
 const VOICE = "Daniel";
 const TAIL = 1.5; // seconds the last frame stays up
+const SAPI = "Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.SetOutputToWaveFile($env:SAY_OUT); $s.Speak($env:SAY_TEXT); $s.Dispose()";
 
 const [rec, out] = process.argv.slice(2).map(p => p && resolve(p));
 if (!rec || !out) {
@@ -27,7 +28,9 @@ if (!frames.length) {
 const tmp = mkdtempSync(join(tmpdir(), "e2e-render-"));
 const lines = jsonl(join(rec, "narration.jsonl")).map((l, i) => {
   const aiff = join(tmp, `n${i}.aiff`);
-  execFileSync("say", ["-v", VOICE, "-o", aiff, l.text]);
+  // Windows has no `say`: its built-in voice writes WAV data (ffmpeg reads it whatever the file is called)
+  if (process.platform === "win32") execFileSync("powershell", ["-NoProfile", "-Command", SAPI], { env: { ...process.env, SAY_OUT: aiff, SAY_TEXT: l.text } });
+  else execFileSync("say", ["-v", VOICE, "-o", aiff, l.text]);
   return { ts: l.ts, aiff, dur: seconds(aiff) };
 });
 

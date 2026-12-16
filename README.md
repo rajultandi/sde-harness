@@ -96,7 +96,7 @@ You review the video and PR body, then open the PR yourself.
 
 ## Limitations
 
-- Narration uses macOS `say`; on Windows or Linux, swap in another text-to-speech tool.
+- Narration uses macOS `say`, or the built-in voice on Windows; on Linux, swap in another text-to-speech tool.
 - Browser driving needs a running Chrome with remote debugging enabled.
 
 ## Maintaining

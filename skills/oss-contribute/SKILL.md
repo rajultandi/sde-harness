@@ -35,7 +35,7 @@ Phase 5 and show the body, the video and the exact `gh pr create` command for ap
 - Tools: `gh` (signed in), `git`, `ffmpeg`/`ffprobe`, Node 20+, `uv`, Python with Pillow (throwaway venv),
   `vhs` for terminal demos, the `browser-harness` skill for UI demos. Check with
   `sh ../flow-setup/scripts/bootstrap.sh --check`.
-- Narration: macOS `say`; on Windows/Linux use `espeak-ng` (or `../flow-setup/scripts/narrate.mjs`).
+- Narration: macOS `say`; Windows uses its built-in voice (the scripts handle it); on Linux use `espeak-ng`.
 - DCO repos: commit with the user's real name (`git -c user.name="<real name>" commit -s`). Ask once if
   unknown; never invent it.
 
@@ -128,7 +128,7 @@ run `gh pr checks` once. CLA: open, and tell the user if a bot asks them to sign
 
 ## Phase 7: watch and respond
 
-`scripts/prcheck.sh` (zsh + jq) lists new review threads, comments and failing checks on the user's open
+`scripts/prcheck.sh` (bash + jq; Git Bash on Windows) lists new review threads, comments and failing checks on the user's open
 outside PRs since the last run. Run it on a loop (`/loop 10m`). Fix real findings with **new commits**
 (never amend or force-push); don't argue in threads. Close your PR yourself if a maintainer declines it.
 

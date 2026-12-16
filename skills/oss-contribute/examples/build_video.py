@@ -54,13 +54,28 @@ def run(*a):
     subprocess.run(a, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
 
+SAPI = (
+    "Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer;"
+    " $s.SetOutputToWaveFile($env:SAY_OUT); $s.Speak($env:SAY_TEXT); $s.Dispose()"
+)
+
+
+def say(text, out):
+    if os.name == "nt":
+        # Windows has no `say`: its built-in voice writes WAV data (ffmpeg reads it whatever the file is called)
+        env = {**os.environ, "SAY_OUT": out, "SAY_TEXT": text}
+        subprocess.run(["powershell", "-NoProfile", "-Command", SAPI], check=True, env=env)
+    else:
+        run("say", "-o", out, "-f", out[:-5] + ".txt")
+
+
 # narration audio first: its length decides the holds
 adur = {}
 for p, cl in CLIPS.items():
     for i, (_, _, _, ch) in enumerate(cl):
         k = f"{p}_{i + 1}"
         open(f"clip_{k}.txt", "w").write(" ".join(ch) + "\n")
-        run("say", "-o", f"clip_{k}.aiff", "-f", f"clip_{k}.txt")
+        say(" ".join(ch), f"clip_{k}.aiff")
         adur[k] = dur(f"clip_{k}.aiff")
 
 
