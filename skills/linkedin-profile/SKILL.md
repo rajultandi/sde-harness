@@ -1,7 +1,7 @@
 ---
 name: linkedin-profile
-description: Rewrite the user's LinkedIn profile for the roles they are targeting, in their real Chrome. Drafts and applies headline, About, top skills, skills, projects and services from the user's own profile file and resume, backs up the text it replaces, and leaves Experience alone unless asked. Use when the user says "work on my LinkedIn", "optimize my LinkedIn profile", "update my LinkedIn headline/About", "add skills/projects/services to LinkedIn", or "make my LinkedIn recruiter-ready".
-argument-hint: "[focus] (optional): e.g. 'headline only', 'skills only', 'services', or a target role to aim the copy at"
+description: Rewrite the user's LinkedIn profile for the roles they are targeting, in their real Chrome. Drafts and applies headline, About, top skills, skills, projects and services from the user's own profile file and resume, backs up the text it replaces, and leaves Experience alone unless asked. Can also judge and replace the profile photo from a file the user names. Use when the user says "work on my LinkedIn", "optimize my LinkedIn profile", "update my LinkedIn headline/About", "add skills/projects/services to LinkedIn", "is my LinkedIn photo good enough", "change my LinkedIn photo", or "make my LinkedIn recruiter-ready".
+argument-hint: "[focus] (optional): e.g. 'headline only', 'skills only', 'services', 'photo', or a target role to aim the copy at"
 ---
 
 # LinkedIn profile for job hunting
@@ -30,7 +30,7 @@ Draft and show the whole set, then get one yes before changing anything:
 - **Top skills**: 3-5 to pin under About. **Skills**: technical ones the sources show and the profile lacks.
 - **Projects**: name, tech line, 2-4 bullets, start month/year, "currently working" if true.
 - **Services** (only if the section exists or the user asks): see the cap in step 3.
-- Default: don't touch Experience, Education, photo, banner or posts.
+- Default: don't touch Experience, Education, banner or posts. The photo only changes when the user asks (step 4).
 
 Before overwriting, save the current headline and About to `job-apply/linkedin-backup-<YYYY-MM-DD>.md`
 next to profile.json. Anything that removes or replaces content outside the approved set (a service, a
@@ -78,7 +78,44 @@ Gotchas, all seen in practice:
   profile changes after the outer dialog's **Save** ("Service page updated").
 - If a tool call's connection drops mid-save, check the page state before repeating the action.
 
-## 4. Verify and report
+## 4. Profile photo (only when asked)
+
+**Judge it first**, at the size recruiters see it (open the **Profile photo** link for a larger view):
+face filling most of the circle, even natural light, looking at the camera, simple background, nothing
+covering the face. Say plainly when a photo can't be rescued: a low-resolution video frame, a wide stage
+or group shot, coloured lighting, a microphone or hand over the face. The built-in editor (**Edit** →
+Crop / Filter / Adjust) only helps a photo that is already sharp; zooming a soft one makes it worse, so
+close the editor without saving rather than publish a worse crop.
+
+**Get a source file from the user.** Ask for a path; don't browse their personal folders unasked. Prefer
+the camera original over a copy pulled from another site (a GitHub avatar is at most 460 px wide). The
+Desktop may not be under the user profile: `[Environment]::GetFolderPath('Desktop')` gives the real one.
+Keep the photo on this machine; no outside editing or AI services unless the user asks for one.
+
+**Prepare a copy, never the original.** Look at the photo (Read), pick a square that holds head and
+shoulders with a little headroom, and write the result to the scratchpad:
+```
+ffmpeg -y -loglevel error -i "<original>" -vf "crop=<side>:<side>:<x>:<y>" -q:v 2 "<scratchpad>/linkedin-photo.jpg"
+```
+Add a mild colour fix only if the cast is obvious (warm indoor light:
+`,colorchannelmixer=rr=0.95:bb=1.05,eq=saturation=0.9`). Read the output and check it looks natural
+before uploading. LinkedIn wants at least 400x400; keep the crop as large as the source allows.
+
+**Upload.** Profile photo link → **Update**. The dialog's **Upload photo** button has no
+`input[type=file]` in the page; it creates one on click and opens a native file picker that can't be
+driven. Before clicking it, run this once with `javascript_tool`:
+```js
+(()=>{const orig=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){
+if(this.type==='file'){this.setAttribute('aria-label','captured photo file input');
+this.style.cssText='position:fixed;top:0;left:0;z-index:999999;display:block;';
+if(!this.isConnected)document.body.appendChild(this);return;}return orig.apply(this,arguments);};})()
+```
+Then click **Upload photo**, `find` "captured photo file input", and `file_upload` the prepared file to
+that ref. The **Edit image** dialog opens with the photo: check the circle frames the face, **Save
+changes**, wait for the "Saving" toast to clear, reload the profile and confirm the new photo shows. The
+patch is gone after the reload. Tell the user the old photo was replaced and where the prepared copy is.
+
+## 5. Verify and report
 
 Reload `/in/<slug>/` and scroll, since sections load lazily. Read back `/details/projects/` and
 `/details/skills/` with `get_page_text`, and reopen the About dialog to compare the text line by line.
