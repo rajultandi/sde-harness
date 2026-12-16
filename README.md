@@ -1,49 +1,62 @@
 # sde-harness
 
-A Claude Code plugin, formerly the "Evidenced PR kit".
+**A Claude Code plugin that turns an AI coding agent into a careful open-source contributor.**
+It finds issues worth fixing in popular repos, fixes them with a regression test, records a narrated
+before/after video in the real running app, and prepares the pull request in each repo's own format.
+A human approves every step that goes out under their name.
 
-A Claude Code setup for raising pull requests to any project with **proof attached**: the bug reproduced on `main`, the fix, and edge cases, as a short narrated, captioned video recorded in the real running app (or a terminal demo for CLIs and libraries).
+## Why
 
-## What's inside
+AI agents can write a patch fast, but maintainers close most AI-generated PRs: the fix is unproven, the
+issue was already claimed, or the PR ignores the repo's rules. sde-harness makes the agent work the way a
+good contributor does:
 
-| Path | What it is |
+- **Pick well.** Only repos that actually merge outside PRs, only unclaimed issues.
+- **Prove it.** Reproduce the bug on `main`, fix it, add a test, and show it working on video.
+- **Respect the repo.** Follow its CONTRIBUTING file, CLA/DCO, PR template, and AI-disclosure policy.
+- **Keep a human in the loop.** Nothing is pushed, posted, or submitted without the user's yes.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[scout.py<br/>rank repos & issues<br/>via GitHub API] --> B[Reproduce bug<br/>on main]
+    B --> C[Fix +<br/>regression test]
+    C --> D[Drive real app<br/>in Chrome via CDP]
+    D --> E[Narrated, captioned<br/>before/after video]
+    E --> F[Upload inline<br/>to GitHub]
+    F --> G[Draft PR in<br/>repo's format]
+    G --> H[Watch reviews<br/>& CI]
+```
+
+## Skills
+
+| Skill | What it does |
 |---|---|
-| `skills/oss-contribute/` | Claude Code skill. Scouts popular, outside-contributor-friendly repos (`scripts/scout.py`), vets an unclaimed issue or self-found bug, and runs the whole evidenced-PR loop; playbook in `references/`, examples in `examples/`, review watcher `scripts/prcheck.sh`. |
-| `skills/flow-setup/` | Claude Code skill. Sets up a `/flow` loop in any repo (analyse, reproduce, implement, review, evidence, draft PR), drives your real Chrome with browser-harness, and records narrated before/after videos (`scripts/render.mjs`, `scripts/narrate.mjs`, `scripts/bootstrap.sh`). |
-| `skills/github-file-upload/` | Claude Code skill. Uploads videos/screenshots to a GitHub PR or issue so they render inline (`user-attachments` URLs), through your signed-in browser. |
-| `skills/apply-jobs/` | Claude Code skill. Finds jobs that fit you and fills their applications in your signed-in Chrome, from your own `job-apply/profile.json` and resumes (format in `references/profile-schema.md`), stopping for your yes before each submit. Per-site playbooks (`references/playbooks/`) grow as it meets new job sites. |
-| `playbook/BRIEF.md` | The full rules an agent follows per PR: picking an issue, repo etiquette (CLA, DCO, AI-disclosure, claim-first repos), the 3-part evidence format, skip lists, resource limits. |
-| `playbook/PICK_AND_SHIP.md` | Short step-by-step: pick an unclaimed issue, fork, fix, record, write the body, open the PR. |
-| `playbook/prcheck.sh` | Lists new review threads, comments and failing checks on all your open PRs since the last run. Run it every 10 minutes (e.g. with Claude Code's `/loop 10m`). |
-| `examples/` | A real example: `drive_ui.py` (browser-harness script that drives the app and grabs frames), `build_video.py` (frames + macOS `say` narration + Pillow captions → `evidence.mp4`), and the PR body that shipped with it. |
+| [`oss-contribute`](skills/oss-contribute/SKILL.md) | The full loop above. `scripts/scout.py` ranks repos by recent outside-PR merges, stars, and issue freshness (read-only GitHub queries). `scripts/prcheck.sh` reports new reviews and failing checks on your open PRs. Rules in `references/BRIEF.md`; a real worked example in `examples/`. |
+| [`flow-setup`](skills/flow-setup/SKILL.md) | Adds a per-project `/flow` command: analyse → reproduce → implement → review → evidence → draft PR. Drives the app in your signed-in Chrome with browser-harness; `scripts/narrate.mjs` and `scripts/render.mjs` build the narrated video. |
+| [`github-file-upload`](skills/github-file-upload/SKILL.md) | Uploads screenshots and videos so they render inline in PRs and issues. GitHub's `user-attachments` endpoint isn't reachable from the REST API, so this goes through your signed-in browser. |
+| [`apply-jobs`](skills/apply-jobs/SKILL.md) | Shortlists jobs that fit your profile and fills applications in Chrome from your own `profile.json` and resumes, stopping for approval before each submit. Per-site playbooks in `references/playbooks/` grow as it meets new sites. |
 
-## Setup
+The skills hold no personal data: names, git identity, and paths are read from your files or asked for at run time.
 
-1. Install [Claude Code](https://claude.com/claude-code), `gh` (signed in with `gh auth login`), `ffmpeg`, `uv`, Node 20+, Docker.
-2. Install the plugin (see "Use in a project" below), or user-wide: `claude plugin marketplace add rajultandi/sde-harness && claude plugin install sde-harness@sde-harness`.
-3. Run `bash skills/flow-setup/scripts/bootstrap.sh` from this repo (installs browser-harness and checks the tools).
-4. Pick a working folder for clones and evidence and set it once: `export OSS=~/oss` (the playbook refers to `$OSS` and `$OSS/_evidence`).
-5. In `playbook/prcheck.sh`, replace `<your-org>|<your-github-user>` with the orgs to exclude from "outside" PRs (your own).
-6. In the playbook, replace `<Your Name>` / `<you@example.com>` with your git identity (used for DCO sign-off).
+## Tech
 
-## How to use
+Claude Code plugin & skills · Python (`scout.py`, GitHub data via `gh`) · Node.js (video rendering & narration)
+· Chrome DevTools Protocol via browser-harness · ffmpeg · GitHub CLI · Bash
 
-In Claude Code, inside `$OSS`:
+## Install
 
-> Read playbook/BRIEF.md and playbook/PICK_AND_SHIP.md. Find one unclaimed bug issue in <org/repo>, fix it, record the 3-part evidence video and prepare the PR. Don't open it; report back.
+Requirements: [Claude Code](https://claude.com/claude-code), `gh` (signed in with `gh auth login`), `ffmpeg`, `uv`, Node 20+.
 
-Then review the video and body yourself, upload the video with the `github-file-upload` skill, and open the PR with the `gh pr create` command the agent gives you.
+User-wide:
 
-Rules that keep PRs welcome:
-- Work only on existing issues nobody has claimed; never spam new issues. If a repo asks you to claim or wait for a maintainer, do that first.
-- Follow each repo's CONTRIBUTING / AGENTS.md exactly (CLA, DCO, commit format, PR template).
-- Disclose AI assistance honestly, and don't claim you personally tested what the agent tested.
-- Keep fixes small, and keep only a handful of PRs open per repo at a time.
-- The video shows the product working, not test runs or git commands.
+```sh
+claude plugin marketplace add rajultandi/sde-harness
+claude plugin install sde-harness@sde-harness
+```
 
-## Use in a project
-
-Mount it as a submodule and enable the plugin at project scope:
+Or per project, as a submodule:
 
 ```sh
 git submodule add https://github.com/rajultandi/sde-harness.git sde-harness
@@ -51,5 +64,42 @@ claude plugin marketplace add ./sde-harness --scope project
 claude plugin install sde-harness@sde-harness --scope project
 ```
 
-The skills then appear as `sde-harness:oss-contribute`, `sde-harness:flow-setup`, `sde-harness:github-file-upload` and `sde-harness:apply-jobs`.
-To update: `git submodule update --remote sde-harness`, then commit the new pointer.
+Then set up machine dependencies (installs what it can, such as browser-harness, and reports the rest;
+add `--check` to only report):
+
+```sh
+sh skills/flow-setup/scripts/bootstrap.sh
+```
+
+The skills appear as `sde-harness:oss-contribute`, `sde-harness:flow-setup`, `sde-harness:github-file-upload`
+and `sde-harness:apply-jobs`. To update a submodule install: `git submodule update --remote sde-harness`.
+
+## Usage
+
+In Claude Code, just ask:
+
+- *"Scout good repos to contribute to"*: ranked shortlist, writes nothing.
+- *"Raise an evidenced PR to sveltejs/svelte"*: one issue, end to end, stopping before the PR opens.
+- *"Check my open PRs"*: new review comments and failing CI.
+- *"Set up flow here"*: adds `/flow` to the current project.
+- *"Apply for jobs"*: shortlist and fill applications from your profile.
+
+You review the video and PR body, then open the PR yourself.
+
+## Rules that keep PRs welcome
+
+- Work only on existing, unclaimed issues; never spam new ones. Claim first where the repo asks.
+- Follow each repo's CONTRIBUTING / AGENTS.md exactly.
+- Disclose AI assistance honestly; don't claim you personally tested what the agent tested.
+- Keep fixes small and only a few PRs open per repo at a time.
+- The video shows the product working, not test runs or git commands.
+
+## Limitations
+
+- Narration uses macOS `say`; on Windows or Linux, swap in another text-to-speech tool.
+- Browser driving needs a running Chrome with remote debugging enabled.
+
+## Maintaining
+
+Edit skills in `skills/<name>/SKILL.md`, bump `version` in `.claude-plugin/plugin.json`, run
+`claude plugin validate .`, then commit and push.
