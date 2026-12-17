@@ -71,6 +71,13 @@ Apply BRIEF "Picking the issue" + ADDENDUM B/C. In short, take it only if ALL ho
 4. The repo's CONTRIBUTING / AGENTS.md / AI policy / PR template allows it. Skip repos that ban AI PRs or
    outside PRs; claim first where required (one short claim comment, only after reproducing).
 5. The app/CLI can run locally within the machine limits (ADDENDUM E).
+6. No other session on this machine has it. Several `oss-contribute` runs can go at once and tend to
+   pick the same issue: if `$OSS/_evidence/<repo>-<issue>/` or a recent `$OSS/<repo>` clone with
+   uncommitted changes exists, skip it. When you pick one, create that evidence folder straight away,
+   as the lock.
+
+Reporters often offer the fix in the issue **body** ("Happy to open a PR"), not a comment; the scout
+filters both, but re-read the body yourself.
 
 **Self-found bugs** (no issue): allowed only where CONTRIBUTING accepts PRs without an issue. Find them
 by using the product the way burrows99 did: run the project's own samples/fixtures through a feature
@@ -80,13 +87,17 @@ bug you would file. In the PR body say plainly how you found it.
 
 ## Phase 3: reproduce, then fix
 
-- `cd $OSS && gh repo fork OWNER/REPO --clone` (blobless for big repos); branch from the base branch
-  the project wants. Reuse an existing clone with `git fetch upstream`; never touch existing branches.
+- `cd $OSS && gh repo fork OWNER/REPO --clone=false`, then `git clone --filter=blob:none` the fork and
+  `git remote add upstream ...` (`--remote` is rejected when a repo is named; a clone right after the fork
+  is created can 500, so retry once after a few seconds). Branch from the base branch the project wants. Reuse an existing clone with `git fetch upstream`; never touch existing branches.
 - **Reproduce on the base branch first**, in the real running app or the user-facing CLI. Note the short SHA.
 - Minimal fix in repo style plus a regression test that fails before and passes after. Run only the
   targeted tests and lint/format on changed files; record the exact commands and results.
 - No `Co-Authored-By` or AI trailer in commits (CLA bots). Follow the commit/title convention of 3
   recently merged outside PRs.
+- Before blaming a failing test on the base branch, run it on the base: once the fix is committed,
+  `git stash` holds nothing, so swap the file in instead (`git show upstream/<base>:<path> > <path>`, run,
+  `git checkout -- <path>`). Say in the body which failures also happen on the base.
 - Self-review `git diff upstream/<base>...HEAD` as the maintainer would: correctness, edge cases, scope
   creep, test quality. Then push to the fork.
 
@@ -97,9 +108,13 @@ BRIEF "Evidence" + ADDENDUM D. Three parts: **BEFORE** (bug on base), **AFTER** 
 - UI: drive the genuine app with browser-harness (see `examples/drive_ui.py`, background tab only, never
   focus a window, close only tabs you opened).
 - No UI: `vhs` typing what a user types; switch builds inside `Hide`; no tests, git commands, comments or
-  helper scripts on screen.
+  helper scripts on screen. vhs drops the first keystrokes while the shell starts: open every tape with
+  `Hide`, `Sleep 2s`, a throwaway `Type "true"` + `Enter`, then the setup line, then `Show`. Start each
+  narration clip only once the command's output is on screen (CLIs often take 1-2 s to start), end each
+  tape with a short `Sleep` for slack, and look at the first frame of each part for leaked setup text.
 - Narration files `narr_before.txt`, `narr_after.txt`, `narr_checks.txt` → audio → burned-in captions
-  in a black bar (Pillow PNG overlays if ffmpeg lacks libass). See `examples/build_video.py` and
+  in a black bar (Pillow PNG overlays if ffmpeg lacks libass; on Windows run the build with
+  `uv run --no-project --with pillow python build.py`, since the system Python has no Pillow). See `examples/build_video.py` and
   `../flow-setup/scripts/render.mjs`.
 - Verify: 1 video + 1 audio stream, audible, no overlap, ≤90 s; LOOK at a frame from each part.
 - Some maintainers asked for **no video** (llm-d, Kubernetes, transformers: see BRIEF). Text only there.
@@ -117,20 +132,26 @@ BRIEF "Evidence" + ADDENDUM D. Three parts: **BEFORE** (bug on base), **AFTER** 
   check you did not do.
 
 Upload the video with the `github-file-upload` skill (via the issue's comment box, never submitted, draft
-cleared). Then show the user everything and wait for approval unless they already said to open it.
+cleared). If browser-harness can't attach (`DevToolsActivePort not found`: Chrome's remote debugging is
+off), use Claude in Chrome instead: add a temporary `<input type=file>`, `file_upload` onto it, paste the
+File into the comment textarea, poll for the `user-attachments` URL, clear the box and remove the input. Then show the user everything and wait for approval unless they already said to open it.
 
 ## Phase 6: open
 
 Re-check the issue is still free, then
 `gh pr create -R OWNER/REPO --base <base> --head <fork-owner>:<branch> --title "..." --body-file body.md`
 (draft if a template section is reserved for the human). Look at the rendered PR (diagram and video OK),
-run `gh pr checks` once. CLA: open, and tell the user if a bot asks them to sign.
+run `gh pr checks` once. CLA: open, and tell the user if a bot asks them to sign. A CLA-assistant bot
+only records the signing sentence if it is posted **after** its own "please sign" comment; if the
+sentence went first (or the bot's run crashed), post it once more after the prompt appears.
 
 ## Phase 7: watch and respond
 
 `scripts/prcheck.sh` (bash + jq; Git Bash on Windows) lists new review threads, comments and failing checks on the user's open
 outside PRs since the last run. Run it on a loop (`/loop 10m`). Fix real findings with **new commits**
-(never amend or force-push); don't argue in threads. Close your PR yourself if a maintainer declines it.
+(never amend or force-push); don't argue in threads. Review bots (repowise-bot, CodeRabbit and the like)
+can be wrong: reproduce the finding before changing code, and if it doesn't hold, leave it and tell the
+user what you tested. Close your PR yourself if a maintainer declines it.
 
 ## Report
 

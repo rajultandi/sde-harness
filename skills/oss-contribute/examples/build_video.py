@@ -196,7 +196,9 @@ open("captions.srt", "w").write(
         f"{i + 1}\n{ts(a)} --> {ts(b)}\n{c}\n\n" for i, (a, b, c) in enumerate(caps)
     )
 )
-font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 42)
+FONTS = ["/System/Library/Fonts/Helvetica.ttc", "C:/Windows/Fonts/segoeui.ttf",
+         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
+font = ImageFont.truetype(next(f for f in FONTS if os.path.isfile(f)), 42)
 os.makedirs("caps", exist_ok=True)
 inputs = []
 filt = [f"[0:v]pad=iw:ih+{BAR}:0:0:black[v0]"]

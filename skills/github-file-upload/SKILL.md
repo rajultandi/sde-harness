@@ -23,7 +23,9 @@ That upload endpoint belongs to the GitHub **web app**, not the REST API — **`
 It needs a browser that is already **logged into the user's GitHub**. Use, in order of preference:
 
 - **Path 0 — `browser-harness` (first choice):** it drives the user's running Chrome, already signed into GitHub
-  (run it with `dangerouslyDisableSandbox: true`). `new_tab(<PR url>)`, check
+  (run it with `dangerouslyDisableSandbox: true`). It needs Chrome's remote debugging on; if the daemon fails with
+  `DevToolsActivePort not found`, it is off: go straight to the `claude-in-chrome` alternative rather than asking
+  the user to change a browser security setting. `new_tab(<PR url>)`, check
   `js("document.querySelector('meta[name=\"user-login\"]')?.content")`, scroll to the bottom, then
   `upload_file("#fc-new_comment_field", [<absolute paths>])`. Poll `#new_comment_field`'s value until it holds one
   `user-attachments` URL per file; files land in upload order. Copy those URLs into a captioned body and post it with
@@ -91,9 +93,16 @@ Drive the user's **actual** Chrome window. Tools are deferred — load them with
 2. **Open the target.** `tabs_context_mcp {createIfEmpty:true}` (or `tabs_create_mcp`) → `navigate` to the issue/PR.
 3. **Confirm the session** (`meta[name="user-login"]` via `javascript_tool`) — same as Path A step 2.
 4. **Un-hide the file input + upload** via `find`/`read_page` → **`file_upload`** its `ref` with the path.
-   ⚠️ `file_upload` here only accepts files the **user has shared with this session** (attachments / the session
+   ⚠️ `file_upload` may only accept files the **user has shared with this session** (attachments / the session
    outputs/uploads folders / connected folders). If a `.claude/debug/…` path is rejected, copy it into an allowed
-   folder first, then upload that copy.
+   folder first, then upload that copy. (In Claude Code on Windows it accepted a plain local path; limit 10 MB per call.)
+   **The new React issue/PR editor has no file input at all.** What works: add a temporary one
+   (`const i=document.createElement('input'); i.type='file'; i.id='tmp-up'; i.setAttribute('aria-label','temporary upload'); document.body.appendChild(i)`),
+   `find` it, `file_upload` onto it, then paste its File into the comment textarea:
+   `const dt=new DataTransfer(); dt.items.add(i.files[0]); ta.focus(); ta.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))`.
+   Poll `ta.value` for `user-attachments/assets/` without `Uploading`, then `i.remove()`.
+   To clear a React textarea, use the native setter (`Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(ta,'')`)
+   plus an `input` event, reload, and check it is empty.
 5. **Submit / capture the URL**, then **verify** (contract below).
 
 ## Path B — session cookie + `gh-upload.sh` (fallback: headless / cron)

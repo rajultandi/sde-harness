@@ -46,9 +46,11 @@ BAD_LABEL = re.compile(
     r"stale|blocked|needs.(design|decision|info|repro)|cannot.reproduce|missing.repro|can.t.repro|upstream|"
     r"external|breaking|epic|tracking|rfc|infra", re.I)
 CLAIMED = re.compile(
-    r"\b(i('| a)m|i will|i'll|i can|let me|i'd like to|can i|could i|may i)\b.{0,40}"
-    r"\b(work|take|pick|fix|open a pr|submit|raise|assign)|\bassign (it |this )?to me\b|"
-    r"\bworking on (it|this|a fix)\b|\bpr (is )?(coming|incoming|ready|up)\b|\bhave a fix\b", re.I)
+    r"\b(i(['\u2019]| a)m|i will|i['\u2019]ll|i can|let me|i(['\u2019]d| would) like to|can i|could i|may i)\b.{0,40}"
+    r"\b(work|tak(e|ing)|tackl(e|ing)|pick|fix|open a pr|submit|raise|assign)|\bassign (it |this )?to me\b|"
+    r"\bworking on (it|this|a fix)\b|\bpr (is )?(coming|incoming|ready|up)\b|\bhave a fix\b|"
+    # reporters who offer the fix themselves, often in the issue body ("Happy to open a PR")
+    r"\b(happy|glad|willing) to (open|send|submit|raise|make|contribute)\b", re.I)
 OUTSIDE = {"CONTRIBUTOR", "FIRST_TIME_CONTRIBUTOR", "FIRST_TIMER", "NONE"}
 
 
@@ -117,7 +119,7 @@ query($owner:String!,$name:String!,$merged:String!,$issues:String!){
   }
   issues: search(query:$issues,type:ISSUE,first:40){
     nodes{... on Issue{
-      number title url createdAt updatedAt
+      number title url createdAt updatedAt body
       labels(first:10){nodes{name}}
       comments(last:8){totalCount nodes{body}}
       timelineItems(itemTypes:[CROSS_REFERENCED_EVENT,CONNECTED_EVENT],first:20){nodes{
@@ -157,7 +159,7 @@ def scan(repo: str, args, me: str) -> list[dict]:
         ]
         if any(s in ("OPEN", "MERGED") for s in linked):
             continue
-        if any(CLAIMED.search(c["body"] or "") for c in i["comments"]["nodes"]):
+        if any(CLAIMED.search(b or "") for b in [i.get("body")] + [c["body"] for c in i["comments"]["nodes"]]):
             continue
         age = (dt.datetime.now(dt.timezone.utc)
                - dt.datetime.fromisoformat(i["createdAt"].replace("Z", "+00:00"))).days

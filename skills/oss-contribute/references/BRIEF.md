@@ -134,6 +134,9 @@ tests in the video and do NOT show `git checkout` / `git stash` / `git switch` o
   Set Height 800
   Set TypingSpeed 20ms
   Hide
+  Sleep 2s
+  Type "true" Enter
+  Sleep 1s
   Type "export PS1='$ ' && clear" Enter
   Show
   Hide
@@ -147,7 +150,9 @@ tests in the video and do NOT show `git checkout` / `git stash` / `git switch` o
   Type "thing convert --input example.json" Enter
   Sleep 6s
   ```
-  (The checkouts happen inside `Hide`, so the viewer only sees the user-facing command twice.)
+  (The checkouts happen inside `Hide`, so the viewer only sees the user-facing command twice. The
+  throwaway `true` absorbs the keystrokes vhs loses while the shell is still starting; without it the
+  setup line can fail and print local paths on screen.)
   Afterwards make sure the working tree is back on your branch state (`git status` clean).
 
 ### Narration (both kinds)
