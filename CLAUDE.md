@@ -10,6 +10,7 @@ A Claude Code plugin (and its own one-plugin marketplace) holding these skills:
 - `github-profile`: makes the user's GitHub profile recruiter-ready (bio, links, hire flag, profile README, pins, repo tidy-up) from their own profile and resume, in Chrome.
 - `linkedin-profile`: rewrites the user's LinkedIn headline, About, top skills, skills, projects and services for their target roles from their own profile and resume, in Chrome; backs up replaced text and leaves Experience alone.
 - `learn`: digests every Claude Code transcript since its last run and merges the lessons (corrections, repeated asks, recurring tool errors) into `~/.claude/CLAUDE.md` `## Learned` and per-project auto-memory, so later tasks improve.
+- `pr-automation`: runs a task (or, with `oss`, the oss-contribute loop) end to end without asking: decides, fixes what it finds, verifies, opens the PR and drives CI and review to merge.
 
 Layout: `.claude-plugin/plugin.json` + `marketplace.json`, skills in `skills/<name>/SKILL.md`.
 Check machine deps with `sh skills/flow-setup/scripts/bootstrap.sh --check`.
