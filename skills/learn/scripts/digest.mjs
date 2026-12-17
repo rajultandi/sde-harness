@@ -12,6 +12,7 @@ const state = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, '
 
 if (flag('--commit')) { fs.writeFileSync(stateFile, JSON.stringify({ since: opt('--until') || new Date().toISOString() })); console.log('watermark saved'); process.exit(0); }
 
+const until = new Date().toISOString();
 const since = flag('--all') ? '' : (opt('--since') || state.since || '');
 const MAX = 400, cut = s => (s.length > MAX ? s.slice(0, MAX) + ' …' : s).replace(/\s+/g, ' ').trim();
 const text = c => typeof c === 'string' ? c : Array.isArray(c) ? c.filter(p => p.type === 'text').map(p => p.text).join('\n') : '';
@@ -28,7 +29,7 @@ for (const p of projects) {
     const user = (tag, t) => { const k = cut(t); if (!seen.has(k)) { seen.add(k); lines.push(tag + k); } };
     for (const l of fs.readFileSync(fp, 'utf8').split('\n')) {
       let o; try { o = JSON.parse(l); } catch { continue; }
-      if (o.isSidechain || o.isMeta || (since && o.timestamp && o.timestamp <= since)) continue;
+      if (o.isSidechain || o.isMeta || (since && o.timestamp && o.timestamp <= since) || (o.timestamp && o.timestamp > until)) continue;
       if (o.type === 'queue-operation' && o.operation === 'enqueue' && !noise(o.content)) user('USER: ', o.content);
       else if (o.type === 'user') {
         const c = o.message?.content, t = text(c);
@@ -41,4 +42,4 @@ for (const p of projects) {
     if (lines.some(l => l.startsWith('USER'))) out.push(`\n=== ${p} / ${f} ===\n` + lines.join('\n'));
   }
 }
-console.log(`# digest since ${since || 'beginning'} — ${out.length} session(s)` + out.join('\n'));
+console.log(`# digest since ${since || 'beginning'} until=${until} — ${out.length} session(s)` + out.join('\n'));

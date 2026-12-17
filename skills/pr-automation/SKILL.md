@@ -27,7 +27,7 @@ and keep going. The only output the user needs is the final report.
    back to step 4. Unrelated pre-existing bugs: fix if small and safe, otherwise list them in the PR.
 6. **Self-review the diff** (`git diff <default>...HEAD`) as a reviewer would: correctness, secrets,
    personal data in public repos, leftover debug code. Fix, re-verify.
-7. **Ship.** Commit (repo's message style + any required attribution), push with `-u`, open the PR
+7. **Ship.** Stage only your own files (other sessions may share the tree; no `git add -A`), commit (repo's message style + any required attribution), push with `-u`, open the PR
    with `gh pr create` in the repo's PR format: what changed, why, how it was verified.
 8. **Drive to merge.** Watch `gh pr checks <n> --watch` and `gh pr view <n> --comments`. Fix failing
    CI and answer or apply review comments, push, repeat. Wait between polls with a background

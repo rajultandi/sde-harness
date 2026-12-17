@@ -14,7 +14,7 @@ notes: add, sharpen, dedupe, delete what turned out wrong. Never just append.
 ## 1. Digest the transcripts
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/skills/learn/scripts/digest.mjs" $ARGUMENTS > "<scratchpad>/digest.txt"
+node "<this skill's base directory>/scripts/digest.mjs" $ARGUMENTS > "<scratchpad>/digest.txt"
 wc -c "<scratchpad>/digest.txt"
 ```
 
@@ -57,10 +57,10 @@ Rules for writing:
 
 ## 4. Commit the watermark and report
 
-Only after the notes are written:
+Only after the notes are written. Pass the digest's own `until=` time, so messages sent while you were working are read next run:
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/skills/learn/scripts/digest.mjs" --commit
+node "<this skill's base directory>/scripts/digest.mjs" --commit --until <the until= time from the digest header>
 ```
 
 Report in a few lines: sessions read, lessons added / updated / removed (one line each, with the
