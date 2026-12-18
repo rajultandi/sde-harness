@@ -1,6 +1,6 @@
 ---
 name: linkedin-profile
-description: Rewrite the user's LinkedIn profile for the roles they are targeting, in their real Chrome. Drafts and applies headline, About, top skills, skills, projects and services from the user's own profile file and resume, backs up the text it replaces, and leaves Experience alone unless asked. Can also judge and replace the profile photo from a file the user names. Use when the user says "work on my LinkedIn", "optimize my LinkedIn profile", "update my LinkedIn headline/About", "add skills/projects/services to LinkedIn", "is my LinkedIn photo good enough", "change my LinkedIn photo", or "make my LinkedIn recruiter-ready". Also writes and schedules evidence-based posts in LinkedIn's own scheduler when asked ("schedule my LinkedIn posts", "daily posting", "learning in public series").
+description: Rewrite the user's LinkedIn profile for the roles they are targeting, in their real Chrome. Drafts and applies headline, About, top skills, skills, projects and services from the user's own profile file and resume, backs up the text it replaces, and leaves Experience alone unless asked. Can also judge and replace the profile photo from a file the user names. Use when the user says "work on my LinkedIn", "optimize my LinkedIn profile", "update my LinkedIn headline/About", "add skills/projects/services to LinkedIn", "is my LinkedIn photo good enough", "change my LinkedIn photo", or "make my LinkedIn recruiter-ready".
 argument-hint: "[focus] (optional): e.g. 'headline only', 'skills only', 'services', 'photo', or a target role to aim the copy at"
 ---
 
@@ -115,29 +115,9 @@ that ref. The **Edit image** dialog opens with the photo: check the circle frame
 changes**, wait for the "Saving" toast to clear, reload the profile and confirm the new photo shows. The
 patch is gone after the reload. Tell the user the old photo was replaced and where the prepared copy is.
 
-## 5. Posts and scheduling (only when asked)
+## 5. Posts and scheduling
 
-Write posts only from evidence (commits, PRs, repos), and re-check each line before it goes out. Follow
-any memory rule about what must not be made public. Schedule at most one month ahead unless the user
-asks for more, so later posts reflect what they actually learn by then.
-
-LinkedIn's own scheduler (Start a post → clock icon) works when a scheduling service has no LinkedIn
-connection. What works, in this order:
-1. Open the composer, wait ~3 s, open the clock dialog **before typing**. Text typed while the editor is
-   still loading, or before the dialog, is lost.
-2. Date: triple-click the Date field, type `MM/DD/YYYY`. Time: triple-click, type `9:00 AM`, then click the
-   time-picker button (typing alone doesn't apply; the "Posting at …" line must change), click the dialog
-   heading to close the list (Escape closes the whole dialog). **Confirm**.
-3. Focus the editor, `ctrl+a Delete` (clears leftovers from an aborted batch), type the text. Check it with
-   `javascript_tool` on `[contenteditable=true]` plus the "Posting at" line, then **Schedule**.
-4. Edit or verify later via the clock icon → **Scheduled (N)** → **Edit post**; scroll to lazy-load the list.
-
-Editor gotchas:
-- `__init__` turns into bold "init": type `init__`, move the cursor back, then type the opening `__`.
-- Words ending in a country domain become links (`file.py`, `script.py`): reword them.
-- Markdown fences and backticks show literally: write code as plain lines.
-- A URL in the text hides the **Media** button. Attach media first: Media → `find` the hidden file-input →
-  `file_upload` → **Next**, then type the text with the link.
+Writing and scheduling posts is the `linkedin-scheduling` skill. Hand off to it.
 
 ## 6. Verify and report
 

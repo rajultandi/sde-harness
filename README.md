@@ -39,6 +39,7 @@ flowchart LR
 | [`apply-jobs`](skills/apply-jobs/SKILL.md) | Shortlists jobs that fit your profile and fills applications in Chrome from your own `profile.json` and resumes, stopping for approval before each submit. Per-site playbooks in `references/playbooks/` grow as it meets new sites. |
 | [`github-profile`](skills/github-profile/SKILL.md) | Makes your GitHub profile recruiter-ready from your own `profile.json` and resume: name, bio, links, "Available for hire", a profile README, pinned showcase repos, and tidy repo visibility (secret scan first, asks before any change). |
 | [`linkedin-profile`](skills/linkedin-profile/SKILL.md) | Rewrites your LinkedIn for the roles you're targeting from your own `profile.json` and resume: headline, About, top skills, skills, projects and services, in Chrome. Backs up the text it replaces, asks once before changing anything, and leaves Experience alone unless told otherwise. |
+| [`linkedin-scheduling`](skills/linkedin-scheduling/SKILL.md) | Turns your real work into a learning-in-public LinkedIn series: reviews LinkedIn and GitHub, builds a storyline from verified dates, writes one month of daily posts, fact-checks every line, makes narrated and captioned videos for key days, and schedules them in LinkedIn's own scheduler, then checks the scheduled list. |
 
 The skills hold no personal data: names, git identity, and paths are read from your files or asked for at run time.
 
