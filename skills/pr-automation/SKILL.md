@@ -22,6 +22,8 @@ and keep going. The only output the user needs is the final report.
 4. **Verify for real.** Run the tests, linters, type checks and validators the repo has (look in
    `package.json`, `Makefile`, `pyproject.toml`, CI workflow files, `CLAUDE.md`). For scripts and
    skills, run them on real input. New non-trivial logic gets a test or self-check.
+   Commit before any check that swaps in the base branch's files, and run long suites in the
+   background with output to a file so a timeout can't lose the totals.
 5. **Fix what you find.** Any bug, failing check or broken edge case hit in steps 3–4, including ones
    not caused by your change but blocking it, gets fixed now (root cause, not a workaround), then
    back to step 4. Unrelated pre-existing bugs: fix if small and safe, otherwise list them in the PR.
