@@ -1,0 +1,39 @@
+{
+  "footer": "Day 18 of 365 · github.com/<owner>/<repo>/pull/<n>",
+  "slides": [
+    {
+      "title": "My first merged open-source PR",
+      "body": "<project>: <one-line description>",
+      "say": "This is my first merged open-source pull request, in <project>."
+    },
+    {
+      "title": "The bug",
+      "body": "What the user saw.",
+      "code": "$ <command that fails>\n<error line>",
+      "say": "Describe the symptom in one or two sentences."
+    },
+    {
+      "title": "Why it happened",
+      "body": "The root cause, in plain words.",
+      "say": "Explain the cause. Spell symbols for the voice, like s h lex dot join.",
+      "caption": "Explain the cause. Show symbols as written, like shlex.join."
+    },
+    {
+      "title": "The fix",
+      "body": "What changed.",
+      "code": "+ the key line of the fix",
+      "say": "Describe the fix and what stays unchanged."
+    },
+    {
+      "title": "Proof",
+      "body": "Reproduced first, then fixed.",
+      "code": "+ regression test: fails before, passes after",
+      "say": "Say how it was verified, only as the PR page says."
+    },
+    {
+      "title": "The lesson",
+      "body": "One takeaway.",
+      "say": "The lesson in one sentence. Day 18 of 365."
+    }
+  ]
+}
