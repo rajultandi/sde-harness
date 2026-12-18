@@ -93,8 +93,14 @@ bug you would file. In the PR body say plainly how you found it.
 - **Reproduce on the base branch first**, in the real running app or the user-facing CLI. Note the short SHA.
 - Minimal fix in repo style plus a regression test that fails before and passes after. Run only the
   targeted tests and lint/format on changed files; record the exact commands and results.
+- PR disclosure lines state only what was done: never write that the user tested or reviewed something
+  unless they did.
 - No `Co-Authored-By` or AI trailer in commits (CLA bots). Follow the commit/title convention of 3
   recently merged outside PRs.
+- **Commit the fix before any base-swap check.** Restoring a file from `HEAD` while the fix is still
+  uncommitted wipes the fix.
+- Run the full suite (or any run over ~5 min) in the background with output to a file
+  (`... > "<scratch>/suite.log" 2>&1`); a foreground run hits the tool timeout and loses the totals.
 - Before blaming a failing test on the base branch, run it on the base: once the fix is committed,
   `git stash` holds nothing, so swap the file in instead (`git show upstream/<base>:<path> > <path>`, run,
   `git checkout -- <path>`). Say in the body which failures also happen on the base.
