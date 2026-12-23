@@ -32,6 +32,8 @@ Phase 5 and show the body, the video and the exact `gh pr create` command for ap
 
 - `$OSS` = the local, git-ignored clone/evidence folder (`E:\work\oss` here). Forks are cloned into
   `$OSS/<repo>`; evidence goes to `$OSS/_evidence/<repo>-<issue-or-slug>/`.
+- Demo projects go inside the clone (git-excluded) or the evidence folder, **never at a drive root** (`E:\demo`,
+  `/demo`): the safety check refuses to delete such a folder, so it is left for the user. Tell every subagent this.
 - Tools: `gh` (signed in), `git`, `ffmpeg`/`ffprobe`, Node 20+, `uv`, Python with Pillow (throwaway venv),
   `vhs` for terminal demos, the `browser-harness` skill for UI demos. Check with
   `sh ../flow-setup/scripts/bootstrap.sh --check`.
@@ -104,6 +106,12 @@ bug you would file. In the PR body say plainly how you found it.
 - Before blaming a failing test on the base branch, run it on the base: once the fix is committed,
   `git stash` holds nothing, so swap the file in instead (`git show upstream/<base>:<path> > <path>`, run,
   `git checkout -- <path>`). Say in the body which failures also happen on the base.
+- **Repo requires signed (verified) commits** and no signing key is registered: push the branch, then run
+  `python scripts/signed_commit.py <fork owner/repo> <branch> <local-commit> <clone>`. It re-creates that one
+  commit through GitHub's API, which signs it as the `gh` user, and force-moves the fork branch, so squash to one
+  commit first and use it before review starts. The commit's parent must already be on GitHub; file modes (the
+  executable bit) are not carried over. In DCO repos the `Signed-off-by` name and email must match the author
+  GitHub puts on the commit (the profile name, not the login).
 - Self-review `git diff upstream/<base>...HEAD` as the maintainer would: correctness, edge cases, scope
   creep, test quality. Then push to the fork.
 
@@ -146,7 +154,10 @@ File into the comment textarea, poll for the `user-attachments` URL, clear the b
 
 Re-check the issue is still free, then
 `gh pr create -R OWNER/REPO --base <base> --head <fork-owner>:<branch> --title "..." --body-file body.md`
-(draft if a template section is reserved for the human). Look at the rendered PR (diagram and video OK),
+(draft if a template section is reserved for the human). Or put `repo:`, `base:`, `head:` and `title:` lines in
+`pr.txt` next to `body.md`, write `VIDEO_URL_HERE` where the video goes, and run
+`bash scripts/open_pr.sh <evidence-dir> [video-url] [--draft]` (no video: pass `""` before `--draft`): it strips CRs
+(a CRLF template makes a plain replace miss), fills the URL and refuses to open while a placeholder is left. Look at the rendered PR (diagram and video OK),
 run `gh pr checks` once. CLA: open, and tell the user if a bot asks them to sign. A CLA-assistant bot
 only records the signing sentence if it is posted **after** its own "please sign" comment; if the
 sentence went first (or the bot's run crashed), post it once more after the prompt appears.

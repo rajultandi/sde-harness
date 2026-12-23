@@ -90,13 +90,17 @@ Drive the user's **actual** Chrome window. Tools are deferred — load them with
    *"Open a confirmation screen in every connected Chrome extension and let me select the right one there."* →
    then `select_browser` with the chosen deviceId (or `switch_browser` for the last option). If **none** are
    connected, use Path A (chrome-devtools) or Path B.
-2. **Open the target.** `tabs_context_mcp {createIfEmpty:true}` (or `tabs_create_mcp`) → `navigate` to the issue/PR.
+2. **Open the target in your own tab.** `tabs_create_mcp` → `navigate` to the issue/PR, and pass that `tabId` in every
+   call: the user and other agents of the session share the existing tabs. Re-read refs after any page change.
+   If the evidence is for a **public** PR or issue, upload through a public repo's comment box, never a private
+   repo's: an attachment uploaded there may not be viewable by the public.
 3. **Confirm the session** (`meta[name="user-login"]` via `javascript_tool`) — same as Path A step 2.
 4. **Un-hide the file input + upload** via `find`/`read_page` → **`file_upload`** its `ref` with the path.
    ⚠️ `file_upload` may only accept files the **user has shared with this session** (attachments / the session
    outputs/uploads folders / connected folders). If a `.claude/debug/…` path is rejected, copy it into an allowed
    folder first, then upload that copy. (In Claude Code on Windows it accepted a plain local path; limit 10 MB per call.)
-   **The new React issue/PR editor has no file input at all.** What works: add a temporary one
+   If the comment box's file input is missing, reload once or try another public PR page (the URL works anywhere).
+   **The new React issue/PR editor has no file input at all.** What works there: add a temporary one
    (`const i=document.createElement('input'); i.type='file'; i.id='tmp-up'; i.setAttribute('aria-label','temporary upload'); document.body.appendChild(i)`),
    `find` it, `file_upload` onto it, then paste its File into the comment textarea:
    `const dt=new DataTransfer(); dt.items.add(i.files[0]); ta.focus(); ta.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))`.

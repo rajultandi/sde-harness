@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Usage: open_pr.sh <evidence-dir> [video-url] [--draft]
+# Reads pr.txt (repo/base/head/title), fills VIDEO_URL_HERE in body.md, refuses if a placeholder remains.
+set -euo pipefail
+d="$1"; url="${2:-}"; draft="${3:-}"
+get() { grep -i "^$1:" "$d/pr.txt" | head -1 | sed -E "s/^[^:]+:[[:space:]]*//" | tr -d '\r'; }
+repo=$(get repo); base=$(get base); head=$(get head); title=$(get title)
+out="$d/body.final.md"
+tr -d '\r' < "$d/body.md" > "$out"
+if [ -n "$url" ]; then U="$url" perl -pi -e 's/VIDEO_URL_HERE/$ENV{U}/g' "$out"; fi
+if grep -nE 'VIDEO_URL_HERE|TODO|PLACEHOLDER|<PR#>' "$out"; then echo "placeholder left in $out" >&2; exit 1; fi
+gh pr create -R "$repo" --base "$base" --head "$head" --title "$title" --body-file "$out" $draft
