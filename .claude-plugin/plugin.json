@@ -1,6 +1,6 @@
 {
   "name": "sde-harness",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "Evidenced open-source PRs, a /flow dev loop, narrated before/after demo videos, and job applications from your own profile, for Claude Code.",
   "author": { "name": "rajultandi", "url": "https://github.com/rajultandi" },
   "repository": "https://github.com/rajultandi/sde-harness",

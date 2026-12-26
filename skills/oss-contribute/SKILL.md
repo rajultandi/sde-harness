@@ -95,6 +95,11 @@ bug you would file. In the PR body say plainly how you found it.
 - **Reproduce on the base branch first**, in the real running app or the user-facing CLI. Note the short SHA.
 - Minimal fix in repo style plus a regression test that fails before and passes after. Run only the
   targeted tests and lint/format on changed files; record the exact commands and results.
+- Then read the CI workflow files and run the other jobs your change can fail, at the versions CI pins: runtime
+  type checks (typeguard), mypy/tsc, and syntax the oldest supported Node/Python can read. Usual misses: a test
+  that passes a `Path` where the code is annotated `str`, and `?.` in a library that still supports Node 10.
+- New or changed regex, or a loop over input: time it on 40,000 repeats of each character it can repeat (also
+  spaces, quotes and brackets). It must stay linear, and the check belongs in the tests when the input is untrusted.
 - PR disclosure lines state only what was done: never write that the user tested or reviewed something
   unless they did.
 - No `Co-Authored-By` or AI trailer in commits (CLA bots). Follow the commit/title convention of 3
