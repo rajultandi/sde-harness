@@ -19,19 +19,23 @@ path, a `file://` URL, or (for a **private** repo — e.g. private repos) a `raw
 committed-blob URL renders **nothing**: GitHub's camo image proxy fetches those anonymously → 404 → broken
 image. So evidence must land on `user-attachments`.
 
-That upload endpoint belongs to the GitHub **web app**, not the REST API — **`gh` / a PAT cannot reach it.**
+**Your own repos (push access): use `gh`.** From 2.102, `gh pr edit <n> --attach evidence.mp4` (also on `gh pr create` and
+`gh issue comment`) uploads images and videos; a local path in the body that names the attached file is replaced by
+its URL. GitHub requires push access for this, so it does not work for a PR to someone else's repo.
+
+Everywhere else the upload endpoint belongs to the GitHub **web app**, which a PAT cannot reach.
 It needs a browser that is already **logged into the user's GitHub**. Use, in order of preference:
 
-- **Path 0 — `browser-harness` (first choice):** it drives the user's running Chrome, already signed into GitHub
-  (run it with `dangerouslyDisableSandbox: true`). It needs Chrome's remote debugging on; if the daemon fails with
-  `DevToolsActivePort not found`, it is off: go straight to the `claude-in-chrome` alternative rather than asking
-  the user to change a browser security setting. `new_tab(<PR url>)`, check
-  `js("document.querySelector('meta[name=\"user-login\"]')?.content")`, scroll to the bottom, then
-  `upload_file("#fc-new_comment_field", [<absolute paths>])`. Poll `#new_comment_field`'s value until it holds one
-  `user-attachments` URL per file; files land in upload order. Copy those URLs into a captioned body and post it with
-  `gh pr comment <n> --body-file …`, then clear the textarea so no draft is left behind.
+- **Path 0 — `scripts/upload.py` (first choice, does everything):**
+  `uv run --no-project scripts/upload.py OWNER/REPO evidence.mp4` prints the `user-attachments` URL. It drives the
+  user's running Chrome through `browser-harness` in a background tab (run it with `dangerouslyDisableSandbox: true`),
+  checks the sign-in, never submits, leaves existing drafts alone, clears the box and closes its tab. Once the PR
+  uses the URL, `upload.py --check URL evidence.mp4` confirms that the public gets the same file. **Upload the MP4, not a GIF:** its URL alone on a line plays inline, with sound.
+  Exit 3 means Chrome's remote debugging is off or not allowed: use the `claude-in-chrome` alternative rather than
+  asking the user to change a browser security setting. Exit 4 means signed out: ask the user to sign in to GitHub,
+  then run it again; do not switch to another format or host.
 
-- **Path A — the `chrome-devtools` MCP (primary):** it drives a Chrome with a **persistent profile**
+- **Path A — the `chrome-devtools` MCP:** it drives a Chrome with a **persistent profile**
   (`~/.cache/chrome-devtools-mcp/chrome-profile`) that **stays signed into the user's GitHub across sessions**, so
   it can reach the `user-attachments` uploader on private-repo PRs. Drive it with `navigate_page` →
   `evaluate_script` (un-hide the file input) → `take_snapshot` → `upload_file`.
@@ -52,7 +56,7 @@ Either way, the files are the local evidence in `.claude/debug/<issue#>/` (gitig
 bash <this skill's base directory>/scripts/check-images.sh .claude/debug/<issue#>/   # exits non-zero on missing/empty/non-image
 ```
 
-## Path A — the `chrome-devtools` MCP (primary)
+## Path A — the `chrome-devtools` MCP
 
 Drives its own Chrome (persistent profile, signed into the user's GitHub). Tools may be deferred — load them with
 one ToolSearch call (see [the tool-loading note](#tool-loading)). `upload_file` here accepts **any local path**
@@ -131,7 +135,8 @@ gh issue comment <ISSUE#> --body "$(bash $U <owner/repo> <files…>)"
 
 ## Quick reference (TL;DR)
 
-Pre-flight (`check-images.sh`) → **Path A (default): `chrome-devtools` MCP** → `navigate_page` to the issue/PR →
+**Path 0 (default): `uv run --no-project scripts/upload.py OWNER/REPO <files…>`** → put the printed URLs in the body.
+If Chrome cannot be reached: pre-flight (`check-images.sh`) → **Path A: `chrome-devtools` MCP** → `navigate_page` to the issue/PR →
 **confirm `meta[name=user-login]` is set** (else ask the user to sign in — never their password) → scroll to the
 comment box → un-hide `#fc-new_comment_field` → `take_snapshot` → `upload_file {uid, filePath}` → read the inserted
 `user-attachments/assets/…` URL → submit.

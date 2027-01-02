@@ -43,6 +43,10 @@ flowchart LR
 
 The skills hold no personal data: names, git identity, and paths are read from your files or asked for at run time.
 
+Three more run with fewer or no check-ins, so read them before use: [`automation`](skills/automation/SKILL.md) (any job, never
+asks), [`pr-automation`](skills/pr-automation/SKILL.md) (opens PRs, and merges them in repos you own) and
+[`learn`](skills/learn/SKILL.md) (reads your past Claude Code transcripts and edits your global `CLAUDE.md` and memory).
+
 ## Tech
 
 Claude Code plugin & skills · Python (`scout.py`, GitHub data via `gh`) · Node.js (video rendering & narration)
@@ -67,8 +71,9 @@ claude plugin marketplace add ./sde-harness --scope project
 claude plugin install sde-harness@sde-harness --scope project
 ```
 
-Then set up machine dependencies (installs what it can, such as browser-harness, and reports the rest;
-add `--check` to only report):
+Then set up machine dependencies. This installs what it can, including browser-harness and the third-party
+[ponytail](https://github.com/DietrichGebert/ponytail) plugin, whose hooks run in every Claude Code session, and
+reports the rest. Add `--check` to only report:
 
 ```sh
 sh skills/flow-setup/scripts/bootstrap.sh

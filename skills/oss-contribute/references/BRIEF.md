@@ -8,8 +8,8 @@ a sloppy PR under their name costs them reputation.
 ## Hard rules
 
 - At most ONE pull request. Do NOT comment on, react to, or assign any issue or other PR.
-- Do NOT sign or accept any CLA or agreement. If the repo needs a CLA the user has not signed
-  (Google's is signed; no others are), do everything except opening the PR, and say so.
+- Do NOT sign or accept any CLA or agreement. If the repo needs a CLA, ask whether the user has
+  signed it; if not, do everything except opening the PR, and say so.
 - If CONTRIBUTING / AGENTS.md / AI_POLICY / the PR template / a pinned issue forbids AI-assisted
   contributions, or tells agents to stay away, skip that repo. If it requires disclosure, disclose.
   If it forbids AI co-author trailers, leave the trailer out.
@@ -50,10 +50,7 @@ correct outcome; a forced PR is not.
 - Follow the repo's conventions exactly: commit and PR title format, changelog, tests, lint,
   docs. Look at 3 recently merged outside PRs and copy their shape.
 - Keep the diff minimal. A bug fix needs a regression test that fails before and passes after.
-- End the commit message with `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`
-  unless the repo forbids AI co-author trailers. NEVER add that trailer in a repo with a CLA
-  bot (all Google repos, and any repo using cla-assistant or similar): the bot counts the
-  co-author as a contributor with no CLA and fails the check. Disclose AI use in the PR body instead.
+- No `Co-Authored-By` or AI trailer in the commit (ADDENDUM A). Disclose AI use in the PR body.
 - Push the branch to `origin`.
 - Then do a critical self-review of `git diff upstream/<base>...HEAD` as if you were the
   maintainer: correctness, edge cases, scope creep, test quality, docs accuracy. Fix what you find.
@@ -96,6 +93,10 @@ explanation is in the spoken narration. Nothing explanatory is typed or printed 
 - Saturated (every bug has a PR within a day): huggingface_hub, datasets, NeMo-Guardrails, garak, KAI-Scheduler,
   openai/openai-agents-python (collaborators only), MCP typescript-sdk, twentyhq/twenty, langgenius/dify, langfuse/langfuse (issues auto-assigned to staff).
 - Discourages fixing other people's issues: vercel/ai.
+- Prepare only, the human submits (checked 2026-12-31): gfx-rs/wgpu (no fully agentic PRs, the contributor writes the
+  description), farion1231/cc-switch (the "Human Note" must not be AI text), lima-vm/lima (needs assignment or a week
+  without one, a test on a running VM, a review by a fresh AI session, and review replies written by the user).
+- Do not let an agent hunt for bugs: sveltejs/svelte (open issues only).
 
 ### Repos whose maintainers asked for NO video (text reproducer + output in the body only)
 
@@ -106,56 +107,25 @@ explanation is in the spoken narration. Nothing explanatory is typed or printed 
   and narrated video in future, though, brief text is preferred". No video AND no mermaid diagram; brief text.
 Add a repo here whenever a maintainer says this.
 
-### If there is no UI: demo the CLI / app in a terminal (vhs), the way a user runs it
+### If there is no UI: demo the CLI / app in a terminal, the way a user runs it
 
-UPDATED 2026-11-16 (account owner): the video demos the PRODUCT, not the test suite. Do NOT run
-tests in the video and do NOT show `git checkout` / `git stash` / `git switch` on screen.
+UPDATED 2026-12-31: a terminal demo shows ONLY the actual commands of the issue and the change. Everything else is
+narration, with the narration as captions.
 
-- Type what a USER of the project types: its own CLI command (`qwen ...`, `ollama create ...`,
-  `kueue`'s kubectl flow), the server it ships plus a `curl` against it, or a 2-3 line snippet
-  calling the library (`python -c "..."` / a short REPL session). Show the bug in that output,
-  then the fixed output.
-- Switch between the base build and the branch build OFF camera (two tapes, or `Hide`/`Show`
-  around the rebuild/checkout); the narration and captions say which part is `main` and which is
-  the fix. Never type git commands where the viewer sees them.
-- Do NOT type comments (`# ...`), `echo` titles, banners, or custom helper scripts
-  (`./run_before.sh`, `measure.py`). No wrapper that hides what runs. Start straight on the command.
-- Tests still matter, but they go in the PR body as text (command + result), not in the video.
-  For a docs-vs-code fix: run the documented snippet/command exactly as the docs print it,
-  on the base and on the branch.
-- Keep local paths off screen: start vhs inside the clone with a short prompt
-  (`Hide` / `Type "export PS1='$ ' && clear"` / `Enter` / `Show`), and use relative paths.
-- Example tape (run from the repo root):
-  ```
-  Output silent.mp4
-  Set Shell "bash"
-  Set FontSize 16
-  Set Width 1300
-  Set Height 800
-  Set TypingSpeed 20ms
-  Hide
-  Sleep 2s
-  Type "true" Enter
-  Sleep 1s
-  Type "export PS1='$ ' && clear" Enter
-  Show
-  Hide
-  Type "git checkout -q upstream/main -- src/pkg/thing.py && clear" Enter
-  Show
-  Type "thing convert --input example.json" Enter
-  Sleep 6s
-  Hide
-  Type "git checkout -q HEAD -- src/pkg/thing.py && clear" Enter
-  Show
-  Type "thing convert --input example.json" Enter
-  Sleep 6s
-  ```
-  (The checkouts happen inside `Hide`, so the viewer only sees the user-facing command twice. The
-  throwaway `true` absorbs the keystrokes vhs loses while the shell is still starting; without it the
-  setup line can fail and print local paths on screen.)
-  Afterwards make sure the working tree is back on your branch state (`git status` clean).
+- On screen: the command from the issue on the base build, then the same command on the fix. That is normally the
+  whole video. Add a command only if the change itself alters its output and the viewer has to see it.
+- Type what a USER types: the project's own CLI, a `curl` against the server it ships, or a one-line library call.
+- Never on screen: setup, exports, `git`, `cd`, `echo` titles, comments, test runs, helper scripts, local paths, and
+  edge-case or unchanged-behaviour commands. One command per screen, on one line.
+- Say the rest: which build this is, what the output means, which edge cases are fixed and what stays the same. Run
+  each of those checks on both builds first (off screen); never narrate a check you did not run.
+- `uv run --no-project scripts/terminal_video.py demo.json` does all of this: hidden setup, one command per part,
+  voice timed to the output, captions in a bar under the picture, all in `evidence.mp4`. It refuses
+  commands from the "never" list. Set `"height"` so the output fills the screen.
+- For a docs-vs-code fix: run the documented command exactly as the docs print it, on the base and on the branch.
+- Test results go in the PR body as text (command + result).
 
-### Narration (both kinds)
+### Narration (UI recordings; `terminal_video.py` already does this for terminals)
 
 - `narr_before.txt`: 1-2 plain sentences: what the problem is and what the BEFORE part shows.
   `narr_after.txt`: 1-2 sentences: what changed and what the AFTER part shows. No paths, no names.
@@ -213,15 +183,10 @@ Use the repo's PR template if it has one. It must contain:
 
 ## Upload the video, then open the PR
 
-- GitHub renders video only from its `user-attachments` CDN, which needs the logged-in browser.
-  Read the `github-file-upload` skill (sde-harness plugin), "Path 0"
-  (browser-harness). Open the ISSUE page in a new tab of your own purely to use its comment box
-  as an uploader; confirm `meta[name="user-login"]` is non-null (if logged out, stop and report;
-  never type credentials). The issue page's React editor may have no file input: a method that
-  worked is to add a temporary `<input type=file>`, `upload_file` onto it, dispatch a synthetic
-  `paste` event carrying that File onto the comment textarea, then remove the input. Poll until
-  the textarea holds the assets URL and no "Uploading"; copy the URL; CLEAR the textarea; do NOT
-  submit a comment; reload and confirm no draft remains; close only your tab.
+- GitHub plays video only from its `user-attachments` CDN, which needs the logged-in browser. Run
+  `uv run --no-project ../github-file-upload/scripts/upload.py OWNER/REPO evidence.mp4` (it does the whole upload in
+  a background tab) and put the printed URL alone on its line. Always the MP4, never a GIF. If
+  the browser is signed out, stop and ask the user to sign in; never type credentials.
 - ZERO FOCUS CHANGES (the user is working on this machine and in the same Chrome). Everything
   runs in the background:
   - Never call `activate_tab`, `Page.bringToFront`, `Target.activateTarget`, or anything that
@@ -274,7 +239,7 @@ Use the repo's PR template if it has one. It must contain:
   everything, push the branch, and do NOT open the PR. Report the exact `gh pr create` command.
 - If the CLA is signed AFTER opening through a bot link on the PR (cla-assistant, n8n-assistant
   and similar), open the PR and tell the user to sign. If the CLA must be signed before any PR
-  (other than Google's, which is signed), prepare and do not open.
+  that the user has not signed, prepare and do not open.
 - If the PR template has a section reserved for the human author, leave it empty, open the PR as
   a draft, and say so.
 
@@ -291,11 +256,10 @@ Use the repo's PR template if it has one. It must contain:
    light theme, narrow window: whichever genuinely apply) and (b) at least two neighbouring
    behaviours that existed before and must be unchanged (the normal happy path of the same
    control, the sibling control next to it, the same component used on another screen).
-   For terminal evidence, part 3 is the same CLI/app run on your branch with the edge-case
-   inputs and the unchanged everyday commands (no test runs on screen; test results go in the
-   PR body as text).
+   For terminal evidence, part 3 is narration and captions only, over the last AFTER screen: check the edge
+   cases and unchanged commands off screen and say the result.
 - Narration: three files (`narr_before.txt`, `narr_after.txt`, `narr_checks.txt`); the third
-  names each edge case and each unchanged behaviour as it appears. Captions for all three, as
+  names each edge case and each unchanged behaviour (as it appears, for a UI). Captions for all three, as
   in the CAPTIONS rule. Add the third audio to the mux with its own `adelay`. The 60-second
   limit becomes 90 seconds.
 - In `body.md` add a short "Edge cases and unchanged behaviour checked" list that matches what

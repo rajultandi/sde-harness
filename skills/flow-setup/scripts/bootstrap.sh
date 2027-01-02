@@ -59,6 +59,7 @@ else
 fi
 tool git     required    git      git        'git --version'
 tool ffmpeg  required    ffmpeg   ffmpeg     'ffmpeg -version | head -1 | cut -d" " -f1-3'
+tool vhs     recommended vhs      vhs        'vhs --version'
 if have ffprobe; then row found ffprobe "(ships with ffmpeg)"; else row MISSING ffprobe "(required; ships with ffmpeg)"; need ffprobe; fi
 tool jq      required    jq       jq         'jq --version'
 tool python3 required    python3  python3    'python3 --version'

@@ -43,8 +43,8 @@ and keep going. The only output the user needs is the final report.
 
 ## Open-source mode (`oss`, or empty with no work in progress)
 
-Run the `sde-harness:oss-contribute` skill end to end, with these overrides (they are the user's
-standing instruction, given 2026-12-18):
+Run the `sde-harness:oss-contribute` skill end to end, with these overrides (they apply
+because the user asked for this mode):
 
 - **No approval stop.** Skip "stop after Phase 5 for approval": upload the video, open the PR
   (Phase 6), then watch it (Phase 7) with `/loop` or `ScheduleWakeup` until it is merged or closed.
